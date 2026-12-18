@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>অটো-ট্রান্সফর্মার স্টার্টার অ্যানিমেশন</title>
+<meta name="claude:search" content="Interactive animation of reduced-voltage starting of a three-phase induction motor using a primary resistor or an auto-transformer starter with 50, 65 and 80 percent taps. Shows the start-run switch, motor voltage, current and torque compared with direct starting. Bengali labels.">
+<style>
+:root{--tp:#1f1f1f;--ts:#5e5e5e;--bn:#efefef;--s1:#fff;--bd:#d1d1d1;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--tp:#ececec;--ts:#a8a8a8;--bn:#2a2a2a;--s1:#1a1a1a;--bd:#444;color-scheme:dark}}
+:root[data-theme="dark"]{--tp:#ececec;--ts:#a8a8a8;--bn:#2a2a2a;--s1:#1a1a1a;--bd:#444;color-scheme:dark}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0 auto;max-width:520px;padding:16px;background:var(--s1);color:var(--tp);font:16px/1.6 system-ui,-apple-system,"Noto Sans Bengali","Segoe UI",sans-serif}
+h1{font-size:20px;font-weight:500;margin:0 0 12px}
+button{font:inherit;font-size:14px;padding:6px 12px;border:1px solid var(--bd);border-radius:8px;background:transparent;color:var(--tp)}
+button.act{background:var(--bn);border-color:var(--ts);font-weight:500}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 8px}
+.lb{font-size:13px;color:var(--ts)}
+.w{stroke:var(--ts);stroke-width:2;fill:none}
+.w.on{stroke:#D85A30;stroke-dasharray:6 5}
+.wd{fill:var(--bn);stroke:var(--ts);stroke-width:2}
+.dot{fill:var(--s1);stroke:var(--ts);stroke-width:1.5}
+.dot.sel{fill:#D85A30;stroke:#D85A30}
+svg text{fill:var(--tp);font-size:13px;font-family:inherit}
+svg .ts{fill:var(--ts);font-size:12px}
+svg .th{font-weight:500}
+.cap{font-size:13px;color:var(--ts);margin:1.2rem 0 0}
+.box{background:var(--bn);border-radius:8px;padding:10px 12px;font-size:14px;margin:6px 0 0;line-height:1.7}
+input[type=range]{flex:1;min-width:120px}
+@media (prefers-reduced-motion:no-preference){.w.on{animation:fl .6s linear infinite}}
+@keyframes fl{to{stroke-dashoffset:-11}}
+</style>
+</head>
+<body>
+<h1>কমানো ভোল্টেজে মোটর স্টার্ট</h1>
+
+<div class="row"><span class="lb">পদ্ধতি:</span>
+  <button id="mAT" class="act">অটো-ট্রান্সফর্মার</button><button id="mRS">প্রাইমারি রেজিস্টর</button></div>
+<div class="row"><span class="lb" id="klb">টাপ:</span>
+  <button class="kb" data-k="0.5">50%</button><button class="kb" data-k="0.65">65%</button><button class="kb" data-k="0.8">80%</button></div>
+<div class="row">
+  <button id="go">স্টার্ট দাও</button><button id="rs">রিসেট</button>
+  <span class="lb">গতি: <b id="spo" style="color:var(--tp);font-weight:500">0</b>%</span>
+  <input type="range" id="sp" min="0" max="100" step="1" value="0" aria-label="মোটরের গতি">
+</div>
+<div style="position:relative;height:10px;background:var(--bn);border-radius:5px;margin:2px 0 0">
+  <div id="bar" style="height:10px;width:0;border-radius:5px;background:#D85A30"></div>
+  <div style="position:absolute;left:80%;top:-4px;width:2px;height:18px;background:var(--tp)"></div>
+</div>
+<div style="position:relative;height:16px;font-size:11px;color:var(--ts)"><span style="position:absolute;left:80%;transform:translateX(-50%)">80%</span></div>
+<p id="st" style="font-size:14px;font-weight:500;margin:4px 0 0"></p>
+
+<p class="cap">Fig. 35.18 ও 35.19: সার্কিট (এক-লাইনে সরলীকৃত)</p>
+<svg width="100%" viewBox="0 0 380 300" role="img" aria-label="স্টার্টার সার্কিট: সাপ্লাই, অটো-ট্রান্সফর্মার বা রেজিস্টর, Start-Run সুইচ ও মোটর">
+  <circle cx="190" cy="28" r="12" fill="var(--bn)" stroke="var(--ts)" stroke-width="1.5"/>
+  <text x="190" y="29" text-anchor="middle" dominant-baseline="central">~</text>
+  <text class="ts" x="210" y="32">3-φ সাপ্লাই</text>
+  <path id="wsrc" class="w" d="M190 40 V66"/>
+  <path id="wrun" class="w" d="M190 66 H230 V175"/>
+  <g id="gAT">
+    <path id="wat" class="w" d="M190 66 H90 V84"/>
+    <path id="coil" class="w" d="M90 84 a5 5 0 0 1 0 10 a5 5 0 0 1 0 10 a5 5 0 0 1 0 10 a5 5 0 0 1 0 10 a5 5 0 0 1 0 10 a5 5 0 0 1 0 10"/>
+    <line class="w" x1="80" y1="158" x2="100" y2="158"/><line class="w" x1="90" y1="144" x2="90" y2="158"/>
+    <line class="w" style="stroke-width:1" x1="90" y1="96" x2="125" y2="96"/><line class="w" style="stroke-width:1" x1="90" y1="105" x2="125" y2="105"/><line class="w" style="stroke-width:1" x1="90" y1="114" x2="125" y2="114"/>
+    <circle class="dot" id="t80" cx="125" cy="96" r="3.5"/><circle class="dot" id="t65" cx="125" cy="105" r="3.5"/><circle class="dot" id="t50" cx="125" cy="114" r="3.5"/>
+    <text class="ts" x="78" y="100" text-anchor="end">80%</text><text class="ts" x="78" y="109" text-anchor="end">65%</text><text class="ts" x="78" y="124" text-anchor="end">50%</text>
+    <path id="lead" class="w" d="M90 105 H125"/>
+    <path id="wtap" class="w" d="M125 105 H150 V175"/>
+    <text class="ts" x="90" y="76" text-anchor="middle">auto-transformer</text>
+  </g>
+  <g id="gR" style="display:none">
+    <path id="wres" class="w" d="M190 66 H150 V84 l-7 4 l14 8 l-14 8 l14 8 l-14 8 l7 4 V175"/>
+    <text class="ts" x="108" y="108" text-anchor="end">প্রাইমারি</text><text class="ts" x="108" y="122" text-anchor="end">রেজিস্টর</text>
+  </g>
+  <text class="th" x="150" y="166" text-anchor="middle">Start</text>
+  <text class="th" x="230" y="166" text-anchor="middle">Run</text>
+  <circle class="dot" cx="150" cy="175" r="3.5"/><circle class="dot" cx="230" cy="175" r="3.5"/><circle class="dot" cx="190" cy="205" r="3.5"/>
+  <line id="arm" class="w" x1="190" y1="205" x2="150" y2="175"/>
+  <path id="wmot" class="w" d="M190 205 V234"/>
+  <circle cx="190" cy="262" r="28" fill="var(--bn)" stroke="var(--ts)" stroke-width="2"/>
+  <g id="rot"><line x1="190" y1="240" x2="190" y2="284" stroke="#D85A30" stroke-width="3"/><line x1="168" y1="262" x2="212" y2="262" stroke="var(--ts)" stroke-width="2"/></g>
+  <circle cx="190" cy="262" r="3" fill="var(--tp)"/>
+  <text class="ts" x="226" y="266">মোটর</text>
+</svg>
+<div class="box" id="rd"></div>
+
+<p class="cap">সরাসরি স্টার্টের (100%) তুলনায় স্টার্টের সময়</p>
+<svg width="100%" viewBox="0 0 380 200" role="img" aria-label="ভোল্টেজ, মোটর কারেন্ট, লাইন কারেন্ট ও টর্কের তুলনা">
+  <rect x="20" y="4" width="10" height="10" fill="var(--ts)" opacity=".5"/><text class="ts" x="35" y="13">সরাসরি স্টার্ট = 100%</text>
+  <rect x="195" y="4" width="10" height="10" fill="#D85A30"/><text class="ts" x="210" y="13">এই পদ্ধতিতে</text>
+  <line class="w" style="stroke-width:1" x1="20" y1="160" x2="360" y2="160"/>
+  <g id="bg"></g>
+  <text class="ts" x="70" y="176" text-anchor="middle">ভোল্টেজ</text>
+  <text class="ts" x="150" y="176" text-anchor="middle">মোটর</text><text class="ts" x="150" y="190" text-anchor="middle">কারেন্ট</text>
+  <text class="ts" x="230" y="176" text-anchor="middle">লাইন</text><text class="ts" x="230" y="190" text-anchor="middle">কারেন্ট</text>
+  <text class="ts" x="310" y="176" text-anchor="middle">স্টার্টিং টর্ক</text>
+</svg>
+
+<p class="cap">মনে রাখার বিষয় (বই অনুযায়ী)</p>
+<div class="box">
+ভোল্টেজ x গুণ করলে Ist = x·Isc এবং Tst = x²·Tsc। ভোল্টেজ 50% করলে কারেন্ট 50%, টর্ক 25%।<br>
+সরাসরি স্টার্টে মোটর কারেন্ট ধরা হয়েছে full-load কারেন্টের 5 গুণ (Isc = 5·If)।<br>
+Auto-transformer এ টাপ K হলে মোটর কারেন্ট I₂ = K·Isc। লাইন কারেন্ট আরও কমে (K²·Isc)।<br>
+মোটর প্রায় 80% গতিতে পৌঁছালে সুইচ Start থেকে Run এ যায়। তখন auto-transformer বাদ পড়ে এবং পূর্ণ ভোল্টেজ লাগে।<br>
+সাধারণত 80%, 65% ও 50% এর তিনটা টাপ থাকে। V-connected (দুইটা) auto-transformer সস্তা, কিন্তু স্টার্টের সময় কারেন্ট প্রায় 15% অসমান থাকে। চলার সময় সেটা ঠিক হয়ে যায়।<br>
+প্রাইমারি রেজিস্টর ছোট মেশিনের মসৃণ স্টার্টের জন্য ঠিক।
+</div>
+<p style="font-size:12px;color:var(--ts);margin:10px 0 0">লাইন কারেন্ট I₁ = K·I₂ সম্পর্কটা ট্রান্সফর্মারের সাধারণ সূত্র। সার্কিট এক-লাইনে সরলীকৃত করে আঁকা হয়েছে। বইয়ে Fig. 35.19 এ তিন-ফেজ সংযোগ আছে।</p>
+
+<script>
+const $=i=>document.getElementById(i),NS='http://www.w3.org/2000/svg';
+const mk=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e};
+let sp=0,powered=false,auto=false,ang=0,K=0.5,mode='at';
+const TY={0.8:96,0.65:105,0.5:114};
+const XS=[70,150,230,310],dr=[],cr=[],vt=[];
+XS.forEach(x=>{dr.push(mk('rect',{x:x-25,width:22,fill:'var(--ts)',opacity:.5},$('bg')));cr.push(mk('rect',{x:x+3,width:22,fill:'#D85A30'},$('bg')));vt.push(mk('text',{x:x+14,'text-anchor':'middle',class:'ts'},$('bg')))});
+function on(ids,v){ids.forEach(i=>$(i).classList.toggle('on',v))}
+function render(){
+  const run=sp>=80,st=!run,at=mode==='at',pw=powered;
+  $('gAT').style.display=at?'':'none';$('gR').style.display=at?'none':'';
+  const ty=TY[K];
+  $('lead').setAttribute('d','M90 '+ty+' H125');
+  $('wtap').setAttribute('d','M125 '+ty+' H150 V175');
+  ['t80','t65','t50'].forEach(i=>$(i).classList.toggle('sel',i==='t'+Math.round(K*100)));
+  on(['wsrc','wmot'],pw);
+  on(['wrun'],pw&&run);
+  on(['wat','coil','lead','wtap'],pw&&st&&at);
+  on(['wres'],pw&&st&&!at);
+  $('arm').setAttribute('x2',run?230:150);
+  const n=Math.round(sp);$('spo').textContent=n;$('bar').style.width=sp+'%';$('bar').style.background=run?'#1D9E75':'#D85A30';$('sp').value=n;
+  $('rot').setAttribute('transform','rotate('+ang+' 190 262)');
+  document.querySelectorAll('.kb').forEach(b=>b.classList.toggle('act',+b.dataset.k===K));
+  $('mAT').classList.toggle('act',at);$('mRS').classList.toggle('act',!at);
+  $('klb').textContent=at?'টাপ (K):':'ভোল্টেজ ভাগ (x):';
+  const kk=at?'K':'x',pc=v=>Math.round(v*100);
+  const il=at?K*K:K;
+  if(!pw&&sp===0)$('st').textContent='মোটর বন্ধ, সুইচ Start অবস্থানে। পদ্ধতি ও টাপ বেছে "স্টার্ট দাও" চাপো।';
+  else $('st').textContent=st?'গতি '+n+'%: সুইচ Start এ, মোটর কমানো ভোল্টেজ পাচ্ছে।':'গতি '+n+'%: 80% পার, সুইচ Run এ গেছে। '+(at?'auto-transformer':'রেজিস্টর')+' বাদ, মোটরে পূর্ণ ভোল্টেজ।';
+  $('rd').innerHTML=st
+    ?'মোটর ভোল্টেজ = '+kk+' × V = <b style="font-weight:500">'+pc(K)+'%</b><br>মোটর কারেন্ট = '+kk+' × Isc = '+kk+' × 5·If = <b style="font-weight:500">'+pc(K)+'%</b> (সরাসরির)<br>লাইন কারেন্ট = '+(at?'K² × Isc':'x × Isc')+' = <b style="font-weight:500">'+pc(il)+'%</b><br>স্টার্টিং টর্ক = '+kk+'² × Tsc = <b style="font-weight:500">'+pc(K*K)+'%</b>'
+    :'Run অবস্থান: মোটর সরাসরি পূর্ণ ভোল্টেজে (100%) চলছে এবং '+(at?'auto-transformer':'রেজিস্টর')+' সার্কিটের বাইরে।';
+  const vals=[K,K,il,K*K];
+  vals.forEach((v,i)=>{const h=v*120;dr[i].setAttribute('y',160-120);dr[i].setAttribute('height',120);cr[i].setAttribute('y',160-h);cr[i].setAttribute('height',h);vt[i].setAttribute('y',160-h-4);vt[i].textContent=pc(v)+'%'});
+}
+function loop(){if(auto){sp+=0.25;if(sp>=100){sp=100;auto=false}}if(powered)ang=(ang+sp*0.18)%360;render();requestAnimationFrame(loop)}
+$('go').onclick=()=>{powered=true;if(sp>=100)sp=0;auto=true};
+$('rs').onclick=()=>{sp=0;powered=false;auto=false;ang=0};
+$('sp').oninput=e=>{sp=+e.target.value;auto=false;if(sp>0)powered=true};
+document.querySelectorAll('.kb').forEach(b=>b.onclick=()=>{K=+b.dataset.k});
+$('mAT').onclick=()=>{mode='at'};$('mRS').onclick=()=>{mode='rs'};
+loop();
+</script>
+</body>
+</html>
